@@ -56,12 +56,36 @@
   .chk.ok { background:#e5f7ec; color:#1f7a45; }
   .chk.warn { background:#fff3dc; color:#9a6200; }
 
-  .prod { display:grid; grid-template-columns:1fr 92px 58px 26px; gap:8px; align-items:center; margin-bottom:8px; }
+  .prod { display:grid; grid-template-columns:34px 1fr 92px 58px 26px; gap:8px; align-items:center; margin-bottom:8px; }
+  .prod .pimg { width:34px; height:34px; border-radius:7px; border:1px solid var(--line); background:var(--chip) center/cover no-repeat; }
   .prod input { width:100%; font:inherit; font-size:0.86em; color:var(--ink); background:var(--field-bg); border:1px solid var(--line); border-radius:8px; padding:9px 10px; }
   .prod input:focus { outline:none; border-color:var(--accent); }
-  .prod-h { display:grid; grid-template-columns:1fr 92px 58px 26px; gap:8px; font-size:0.64em; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px; padding-left:2px; }
+  .prod-h { display:grid; grid-template-columns:34px 1fr 92px 58px 26px; gap:8px; font-size:0.64em; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px; padding-left:2px; }
   .prod .rm { width:26px; height:26px; border-radius:50%; border:none; background:#f3f3f7; color:#a33; font-size:1em; cursor:pointer; }
   .btn-add { font:inherit; font-size:0.82em; font-weight:700; color:var(--accent); background:var(--chip); border:none; border-radius:8px; padding:8px 12px; cursor:pointer; margin-top:2px; }
+  /* Best-seller scanner: pulls the merchant's real products into the demo order */
+  .scan { background:var(--chip); border-radius:12px; padding:12px; margin:0 0 16px; }
+  .scan-row { display:flex; gap:8px; align-items:stretch; }
+  .scan-row .field { flex:1; margin:0; }
+  .btn-scan { flex:0 0 auto; font:inherit; font-size:0.84em; font-weight:700; color:#fff; background:var(--accent); border:none; border-radius:10px; padding:0 14px; cursor:pointer; white-space:nowrap; }
+  .btn-scan:disabled { opacity:0.6; cursor:progress; }
+  .scan-msg { font-size:0.74em; color:var(--muted); line-height:1.5; margin-top:8px; }
+  .scan-msg:empty { display:none; }
+  .scan-msg.warn { color:#9a3b00; }
+  .scan-res { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-top:10px; }
+  .scan-res:empty { display:none; }
+  .sp { position:relative; text-align:left; font:inherit; background:var(--field-bg); border:1.5px solid var(--line); border-radius:10px; padding:6px; cursor:pointer; color:var(--ink); }
+  .sp.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .sp .im { display:block; width:100%; aspect-ratio:1; border-radius:6px; background:#eef0f5 center/cover no-repeat; }
+  .sp b { display:block; font-size:0.7em; font-weight:600; line-height:1.3; margin-top:5px; max-height:2.6em; overflow:hidden; }
+  .sp span { font-size:0.68em; color:var(--muted); }
+  .sp i { position:absolute; top:10px; left:10px; width:18px; height:18px; border-radius:50%; background:#fff; border:1.5px solid var(--line); font-style:normal; font-size:11px; line-height:15px; text-align:center; color:#fff; }
+  .sp.on i { background:var(--accent); border-color:var(--accent); }
+  .sp .rank { position:absolute; top:10px; right:10px; font-size:0.62em; font-weight:800; background:rgba(0,0,0,0.6); color:#fff; border-radius:8px; padding:1px 6px; }
+  .scan-use { display:flex; gap:8px; margin-top:10px; }
+  .scan-use[hidden] { display:none; }
+  .scan-use .btn-scan { padding:9px 14px; }
+  .scan-use .btn-ghost { padding:9px 14px; font-size:0.84em; }
   .chkrow { display:flex; align-items:center; gap:8px; font-size:0.85em; font-weight:600; margin:6px 0 4px; cursor:pointer; }
   .hint { font-size:0.72em; color:var(--muted); margin:-6px 0 12px; line-height:1.5; }
 
@@ -121,6 +145,10 @@
   .cw-item { background:var(--soft); border-radius:8px; padding:18px 18px; margin-bottom:14px; }
   .cw-item-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .cw-item-name { font-size:0.95em; }
+  .cw-prod { display:flex; align-items:center; gap:12px; min-width:0; }
+  .cw-pimg { flex:0 0 auto; width:52px; height:52px; border-radius:6px; object-fit:cover; background:#fff; border:1px solid #e3e4ea; }
+  .cw-rev-item .cw-pimg { width:44px; height:44px; margin:0; }
+  .cw-rev-item .cw-prod, .cw-rev-item .cw-prod > div { margin-top:0; }
   .cw-item-price { font-size:0.75em; color:#423E56; margin-top:2px; }
   .cw-toggle { flex:0 0 auto; font:inherit; font-size:0.74em; font-weight:600; padding:5px 12px; border-radius:var(--r); border:1px solid color-mix(in srgb, var(--p) 45%, #fff); background:#fff; color:var(--p); cursor:pointer; }
   .cw-toggle.on { background:color-mix(in srgb, var(--p) 82%, #000); border-color:transparent; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.18); }
@@ -213,6 +241,10 @@
   body.pm .btn-add, body.pm .restart { color:#d4af37; }
   body.pm .sec { border-color:#22222b; }
   body.pm .prod .rm { background:#1a1a20; }
+  body.pm .scan { background:#14130e; }
+  body.pm .btn-scan, body.pm .sp.on i { background:linear-gradient(135deg,#b8902d,#e3c56a); color:#0a0a0a; border-color:transparent; }
+  body.pm .sp.on { border-color:#d4af37; box-shadow:0 0 0 1px #d4af37; }
+  body.pm .scan-msg.warn { color:#e3a35a; }
   /* Branding from the merchant folder */
   .bf { margin:-8px 0 18px; position:relative; }
   .bf-btn { width:100%; padding:10px 14px; border-radius:30px; border:1px dashed var(--accent); background:transparent; color:var(--accent); font:inherit; font-weight:700; font-size:0.86em; cursor:pointer; text-align:center; }
@@ -272,7 +304,16 @@
         <div class="field"><input type="text" id="email" placeholder=" " autocomplete="off"><label>Customer Email</label></div>
       </div>
       <p class="hint">Order placed date is always today minus 3 days (<b id="placedHint"></b>).</p>
-      <div class="prod-h"><span>Product</span><span>Price</span><span>Qty</span><span></span></div>
+      <div class="scan">
+        <div class="scan-row">
+          <div class="field"><input type="text" id="storeUrl" placeholder=" " autocomplete="off" spellcheck="false"><label>Merchant store URL</label></div>
+          <button class="btn-scan" type="button" id="scanBtn" title="Pull the store's best-selling products into the demo order">🔍 Scan best sellers</button>
+        </div>
+        <div class="scan-msg" id="scanMsg"></div>
+        <div class="scan-res" id="scanRes"></div>
+        <div class="scan-use" id="scanUse" hidden><button class="btn-scan" type="button" id="scanApply"></button><button class="btn-ghost" type="button" id="scanClose">Close</button></div>
+      </div>
+      <div class="prod-h"><span></span><span>Product</span><span>Price</span><span>Qty</span><span></span></div>
       <div id="prods"></div>
       <button class="btn-add" type="button" id="addProd">+ Add product</button>
       <label class="chkrow"><input type="checkbox" id="storeCredit"> Offer Store Credit as a resolution</label>
@@ -317,7 +358,7 @@
   const DEFAULTS = {
     subdomain: 'demo', storeName: 'Demo Store', contact: 'care@shipinsure.io', primary: '#6675FF',
     font1: 'Montserrat', font2: 'Open Sans', radius: '30', heroPos: 'center', logo: null, favicon: null, hero: null,
-    orderNum: '987654', email: 'customer@example.com', storeCredit: true, creditBonus: '10',
+    orderNum: '987654', email: 'customer@example.com', storeCredit: true, creditBonus: '10', storeUrl: '',
     products: [{ name: 'Classic Leather Wallet', price: '49.00', qty: 1 }, { name: 'Canvas Weekender Bag', price: '128.00', qty: 1 }]
   };
   const DEFAULT_LOGO = 'shipinsure-logo-color.png', DEFAULT_FAV = 'si-favicon.png';
@@ -341,6 +382,8 @@
   const fmtDate = d => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const placedDate = () => { const d = new Date(); d.setDate(d.getDate() - 3); return d; };
   const storeName = () => state.storeName.trim() || 'Your Store';
+  const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
+  const pimg = p => safeUrl(p.img) ? `<img class="cw-pimg" src="${esc(p.img)}" alt="" loading="lazy">` : '';
 
   function newFlow() {
     return { step: 0, lookupEmail: state.email, lookupOrder: state.orderNum, lookupErr: '', mode: 'specific',
@@ -429,12 +472,12 @@
       if (flow.mode === 'specific') {
         body += P.map((p, i) => {
           const t = flow.items[i], q = parseInt(p.qty, 10) || 1;
-          return `<div class="cw-item"><div class="cw-item-top"><div><div class="cw-item-name">${esc(p.name || 'Product')}</div><div class="cw-item-price">$${money(p.price)}</div></div>
+          return `<div class="cw-item"><div class="cw-item-top"><div class="cw-prod">${pimg(p)}<div><div class="cw-item-name">${esc(p.name || 'Product')}</div><div class="cw-item-price">$${money(p.price)}</div></div></div>
             <button class="cw-toggle ${t.on ? 'on' : ''}" data-toggle="${i}">Issue with delivery</button></div>
             ${t.on ? issueBlock(t, i) + (q > 1 ? `<div class="cw-sel filled"><label>Quantity</label><select data-k="qty" data-key="${i}">${Array.from({ length: q }, (_, k) => `<option ${k + 1 === t.qty ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></div><div class="cw-item-price" style="margin-top:4px">How many units does this issue apply to?</div>` : '') : ''}</div>`;
         }).join('');
       } else {
-        body += `<div class="cw-item">${P.map(p => `<div style="margin-bottom:10px"><div class="cw-item-name">${esc(p.name || 'Product')}</div><div class="cw-item-price">$${money(p.price)}</div></div>`).join('')}${issueBlock(flow.entire, 'entire')}</div>`;
+        body += `<div class="cw-item">${P.map(p => `<div class="cw-prod" style="margin-bottom:10px">${pimg(p)}<div><div class="cw-item-name">${esc(p.name || 'Product')}</div><div class="cw-item-price">$${money(p.price)}</div></div></div>`).join('')}${issueBlock(flow.entire, 'entire')}</div>`;
       }
       const showDetails = flow.mode === 'entire' || flow.items.some(t => t.on);
       if (showDetails) body += `<div class="cw-details"><div class="cw-sel ${flow.details ? 'filled' : ''}"><label>Describe the issue(s)*</label><textarea id="cwDetails">${esc(flow.details)}</textarea></div></div>`;
@@ -445,7 +488,7 @@
       <h2>Let's confirm we got all that.</h2>
       <p>Please make sure everything looks right, then submit. Our support team will take it from there!</p>
       <hr><div style="font-weight:700;font-size:1.15em">Items:</div>
-      ${claimLines().map(l => `<div class="cw-rev-item"><div style="margin:0">${esc(l.p.name || 'Product')}${(parseInt(l.qty, 10) || 1) > 1 ? ` × ${l.qty}` : ''}</div><div class="pr" style="margin:0">$${money(l.p.price)}</div>
+      ${claimLines().map(l => `<div class="cw-rev-item"><div class="cw-prod">${pimg(l.p)}<div><div style="margin:0">${esc(l.p.name || 'Product')}${(parseInt(l.qty, 10) || 1) > 1 ? ` × ${l.qty}` : ''}</div><div class="pr" style="margin:0">$${money(l.p.price)}</div></div></div>
         <div><b>Reason:</b> ${esc(l.issue)}</div><div><b>Requested resolution:</b> ${esc(l.resolution)}</div></div>`).join('')}
       <hr><div style="font-weight:700">Additional info:</div><div style="margin-top:8px;font-size:0.92em;color:#423E56">${esc(flow.details)}</div>
       <div class="cw-nav"><button class="cw-btn outline" data-go="2">Back</button><button class="cw-btn" data-go="4">Submit</button></div>`;
@@ -526,6 +569,7 @@
   }
   function renderProducts() {
     $('prods').innerHTML = state.products.map((p, i) => `<div class="prod">
+      <span class="pimg" ${safeUrl(p.img) ? `style="background-image:url('${esc(p.img)}')"` : ''}></span>
       <input data-p="name" data-i="${i}" value="${esc(p.name)}" placeholder="Product name">
       <input data-p="price" data-i="${i}" value="${esc(p.price)}" placeholder="0.00" inputmode="decimal">
       <input data-p="qty" data-i="${i}" value="${esc(p.qty)}" inputmode="numeric">
@@ -537,6 +581,7 @@
     document.querySelector('input[type=color][data-for=primary]').value = state.primary.toLowerCase();
     $('f-primary').classList.remove('bad');
     $('storeCredit').checked = !!state.storeCredit;
+    $('storeUrl').value = state.storeUrl || '';
     $('f-bonus').hidden = !state.storeCredit;
     renderProducts();
   }
@@ -570,6 +615,189 @@
   $('prods').addEventListener('blur', e => { if (e.target.dataset.p === 'price') { e.target.value = state.products[+e.target.dataset.i].price = money(e.target.value); renderWizard(); } }, true);
   $('prods').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; state.products.splice(+b.dataset.rm, 1); renderProducts(); refresh(true); });
   $('addProd').addEventListener('click', () => { state.products.push({ name: 'New Product', price: '25.00', qty: 1 }); renderProducts(); refresh(true); });
+
+  // ── Best-seller scanner ──
+  // Pulls the merchant's real products (name, price, photo) into the demo order so the claim flow
+  // shows their catalog. Order of preference:
+  //  1. Signed in: Claude reads the store's own best-selling sort (/collections/all?sort_by=best-selling,
+  //     or the home page off Shopify) with its server-side web fetch; Shopify product JSON fills in the
+  //     exact price and photo. Merchant pages can't be read from the browser directly (no CORS).
+  //  2. Not signed in, or Claude failed: Shopify's open JSON — a "Best Sellers" collection if the store
+  //     has one, else its newest products. The message says which one it is.
+  const SB_FN = 'https://oiljklutlmtztascnkpm.supabase.co/functions/v1/';
+  let _claudeTok = null;
+  async function claudeHeaders() {
+    if (!window.SIsb) throw new Error('Sign-in isn’t available on this page.');
+    const c = await SIsb.client();
+    let s = ((await c.auth.getSession()).data || {}).session;
+    if (!s) throw new Error('not signed in');
+    if (!(_claudeTok && _claudeTok.user === s.user.id && _claudeTok.exp > Date.now() + 60000)) {
+      const ask = jwt => fetch(SB_FN + 'anthropic-token', { method: 'POST', headers: { authorization: 'Bearer ' + jwt } }).then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) }));
+      let r = await ask(s.access_token);
+      if (!r.ok && r.status === 401) { s = ((await c.auth.refreshSession()).data || {}).session; if (s) r = await ask(s.access_token); }
+      if (!r.ok || !r.j.access_token) throw new Error('Your sign-in couldn’t get Claude access (' + (r.j.error || 'HTTP ' + r.status) + ').');
+      _claudeTok = { token: r.j.access_token, exp: Date.now() + (r.j.expires_in || 600) * 1000, user: s.user.id };
+    }
+    return { 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true', authorization: 'Bearer ' + _claudeTok.token };
+  }
+  async function signedIn() { try { return !!(window.SIsb && await SIsb.currentUser()); } catch (e) { return false; } }
+
+  const SCAN_MAX = 12, SCAN_PICK = 3;
+  // Add-ons and non-products that never belong in a claim demo.
+  const SCAN_SKIP = /gift ?card|e-?gift|gift certificate|shipping protection|package protection|shipinsure|route protection|\binsurance\b|warranty|returns coverage|free returns|donation|\bsample\b|mystery|\btip\b/i;
+  function storeOrigin(v) {
+    v = String(v || '').trim(); if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    try { const u = new URL(v); return /\./.test(u.hostname) ? 'https://' + u.hostname : ''; } catch (e) { return ''; }
+  }
+  // Shopify CDN photos come at full size; ask for a small one so the share link and preview stay light.
+  function smallImg(src) {
+    src = String(src || ''); if (!src) return '';
+    if (src.startsWith('//')) src = 'https:' + src;
+    if (!/^https:\/\//i.test(src)) return '';
+    if (/cdn\.shopify\.com|\/cdn\/shop\//.test(src)) { try { const u = new URL(src); u.searchParams.set('width', '240'); return u.toString(); } catch (e) {} }
+    return src;
+  }
+  // products.json and /products/<handle>.js both map to { name, price, img }.
+  function fromShopify(p) {
+    const v = (p.variants || [])[0] || {};
+    const cents = typeof p.price === 'number' ? p.price : null;   // .js prices are in cents
+    const img = p.featured_image || (p.images && p.images[0] && (p.images[0].src || p.images[0])) || '';
+    return { name: p.title || '', price: money(cents != null ? cents / 100 : v.price), img: smallImg(typeof img === 'string' ? img : img.src), handle: p.handle || '' };
+  }
+  const keep = p => p && p.name && !SCAN_SKIP.test(p.name) && parseFloat(p.price) > 0;
+  async function getJSON(url) { const r = await fetch(url, { headers: { accept: 'application/json' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+  async function isShopify(origin) { try { return Array.isArray((await getJSON(origin + '/products.json?limit=1')).products); } catch (e) { return false; } }
+
+  // Shopify without Claude: a best-seller collection if there is one, else the newest products.
+  async function shopifyFallback(origin) {
+    let pick = null;
+    try {
+      const cs = ((await getJSON(origin + '/collections.json?limit=250')).collections || []).filter(c => c.products_count !== 0);
+      const score = c => {
+        const h = (c.handle || '').toLowerCase(), t = (c.title || '').toLowerCase();
+        if (/^(shop-)?(best-?sellers?|bestsellers?|best-?selling|top-?sellers?|most-popular)$/.test(h)) return 3;
+        if (/^(best ?sellers?|bestsellers?|best selling|top sellers?|most popular|shop best sellers)$/.test(t.trim())) return 3;
+        if (/best-?sell|bestseller|top-?sell|most-popular/.test(h) && !/(^|-)(mens?|womens?|kids?|sale|test|data|copy|bfcm|black-friday)(-|$)/.test(h)) return 2;
+        return 0;
+      };
+      pick = cs.map(c => ({ c, n: score(c) })).filter(x => x.n).sort((a, b) => b.n - a.n || a.c.handle.length - b.c.handle.length)[0];
+      pick = pick && pick.c;
+    } catch (e) {}
+    if (pick) {
+      try {
+        const list = ((await getJSON(origin + '/collections/' + encodeURIComponent(pick.handle) + '/products.json?limit=30')).products || []).map(fromShopify).filter(keep);
+        if (list.length) return { list: list.slice(0, SCAN_MAX), note: 'From the store’s “' + pick.title + '” collection.' };
+      } catch (e) {}
+    }
+    const list = ((await getJSON(origin + '/products.json?limit=40')).products || []).map(fromShopify).filter(keep);
+    return { list: list.slice(0, SCAN_MAX), note: 'Newest products: this store has no best-seller collection.', weak: true };
+  }
+
+  // Claude reads the page server-side (web fetch) and returns the products in page order.
+  async function claudeProducts(origin, shopify) {
+    const host = new URL(origin).hostname.replace(/^www\./, '');
+    const url = shopify ? origin + '/collections/all?sort_by=best-selling' : origin + '/';
+    const prompt = 'Fetch ' + url + ' — ' + (shopify
+      ? 'this Shopify store’s full catalog sorted by best-selling. The order products appear on that page is the store’s best-seller ranking.'
+      : 'the home page of an online store. Find its best sellers: a “Best Sellers” / “Top Sellers” / “Most Popular” section or a linked best-sellers collection page (you may fetch up to 2 more pages on this site). If there is none, use the featured products on the home page.') +
+      '\n\nList up to ' + SCAN_MAX + ' products in that order. Skip gift cards, shipping or package protection, insurance, warranties, samples and other add-ons. For each give the product page URL, the name as shown, the price as a plain number (the sale price if on sale), and the main product image URL if the page shows one.' +
+      '\n\nReturn ONLY JSON, no markdown: {"source":"what page or section the ranking came from","products":[{"url":"","name":"","price":"","image":""}]}';
+    const body = { model: 'claude-sonnet-5-5', max_tokens: 8000,
+      tools: [{ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: shopify ? 2 : 3, allowed_domains: [host] }],
+      messages: [{ role: 'user', content: prompt }] };
+    let data;
+    for (let turn = 0; turn < 4; turn++) {   // server tools can pause a long turn; send it back to continue
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: await claudeHeaders(), body: JSON.stringify(body) });
+      if (!r.ok) { const e = await r.json().catch(() => ({})); if (r.status === 401) _claudeTok = null; throw new Error((e.error && e.error.message) || 'HTTP ' + r.status); }
+      data = await r.json();
+      if (data.stop_reason !== 'pause_turn') break;
+      body.messages = body.messages.concat([{ role: 'assistant', content: data.content }]);
+    }
+    if (data.stop_reason === 'refusal') throw new Error('Claude declined to read that page.');
+    const fetchErr = (data.content || []).find(b => b.type === 'web_fetch_tool_result' && b.content && b.content.error_code);
+    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    let out;
+    try { out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) { out = null; }
+    const rows = out && Array.isArray(out.products) ? out.products : [];
+    if (!rows.length) throw new Error(fetchErr ? 'the store blocked the page fetch (' + fetchErr.content.error_code + ')' : 'no products found on the page');
+    let list = rows.map(x => ({ name: String(x.name || '').trim(), price: money(x.price), img: smallImg(x.image), url: String(x.url || '') }));
+    if (shopify) {   // exact price and photo from the product's own JSON
+      list = await Promise.all(list.map(async x => {
+        const m = x.url.match(/\/products\/([^/?#]+)/);
+        if (!m) return x;
+        try { const d = fromShopify(await getJSON(origin + '/products/' + m[1] + '.js')); return { name: d.name || x.name, price: d.price, img: d.img || x.img }; } catch (e) { return x; }
+      }));
+    }
+    const seen = new Set();
+    list = list.filter(keep).filter(x => { const k = x.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    if (!list.length) throw new Error('no products found on the page');
+    return { list: list.slice(0, SCAN_MAX), note: shopify ? 'Ranked by the store’s best-selling sort.' : 'From ' + (out.source || 'the store’s home page') + '.' };
+  }
+
+  let _scan = null;   // { list, on: Set of indexes }
+  function scanSay(msg, warn) { const m = $('scanMsg'); m.textContent = msg || ''; m.classList.toggle('warn', !!warn); }
+  function renderScan() {
+    const res = $('scanRes'), use = $('scanUse');
+    if (!_scan) { res.innerHTML = ''; use.hidden = true; return; }
+    res.innerHTML = _scan.list.map((p, i) => `<button type="button" class="sp ${_scan.on.has(i) ? 'on' : ''}" data-sp="${i}" title="${esc(p.name)}">
+      <span class="im" ${p.img ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><i>✓</i><span class="rank">#${i + 1}</span>
+      <b>${esc(p.name)}</b><span>$${money(p.price)}</span></button>`).join('');
+    const n = _scan.on.size;
+    $('scanApply').textContent = n ? 'Use ' + n + ' product' + (n > 1 ? 's' : '') + ' in the demo' : 'Pick products';
+    $('scanApply').disabled = !n;
+    use.hidden = false;
+  }
+  async function runScan() {
+    const origin = storeOrigin($('storeUrl').value);
+    if (!origin) { scanSay('Enter the merchant’s store URL (e.g. allbirds.com).', true); $('storeUrl').focus(); return; }
+    state.storeUrl = $('storeUrl').value = origin.replace(/^https:\/\//, ''); saveShared();
+    const btn = $('scanBtn'); btn.disabled = true; btn.textContent = 'Scanning…';
+    _scan = null; renderScan();
+    try {
+      const shopify = await isShopify(origin), auth = await signedIn();
+      let got = null, why = '';
+      if (auth) {
+        scanSay('Reading ' + origin.replace(/^https:\/\//, '') + (shopify ? '’s best-selling sort' : '') + ' with Claude… (about 20–40 seconds)');
+        try { got = await claudeProducts(origin, shopify); } catch (e) { why = e.message || String(e); }
+      }
+      if (!got && shopify) {
+        got = await shopifyFallback(origin);
+        if (got.list.length) got.note += auth ? ' (Claude couldn’t read the best-selling page: ' + why + '.)' : ' Sign in from the folder bar for the store’s exact best-selling order.';
+      }
+      if (!got || !got.list.length) {
+        scanSay(!shopify && !auth ? 'This doesn’t look like a Shopify store. Sign in from the folder bar so Claude can read its best sellers, or add products by hand.'
+          : 'Couldn’t find products on ' + origin.replace(/^https:\/\//, '') + (why ? ' (' + why + ')' : '') + '. Add them by hand below.', true);
+        return;
+      }
+      _scan = { list: got.list, on: new Set(got.list.slice(0, SCAN_PICK).map((_, i) => i)) };
+      scanSay(got.list.length + ' products. ' + got.note + ' Pick the ones to show in the claim.', !!got.weak);
+      renderScan();
+    } catch (e) {
+      scanSay('Couldn’t scan ' + origin.replace(/^https:\/\//, '') + ': ' + (e.message || e) + '. If the store blocks it, add products by hand below.', true);
+    } finally { btn.disabled = false; btn.textContent = '🔍 Scan best sellers'; }
+  }
+  $('scanBtn').addEventListener('click', runScan);
+  $('storeUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runScan(); } });
+  $('storeUrl').addEventListener('input', e => { state.storeUrl = e.target.value.trim(); saveShared(); });
+  $('scanRes').addEventListener('click', e => {
+    const b = e.target.closest('[data-sp]'); if (!b) return;
+    const i = +b.dataset.sp; _scan.on.has(i) ? _scan.on.delete(i) : _scan.on.add(i); renderScan();
+  });
+  $('scanApply').addEventListener('click', () => {
+    if (!_scan || !_scan.on.size) return;
+    state.products = [..._scan.on].sort((a, b) => a - b).map(i => { const p = _scan.list[i]; return { name: p.name, price: p.price, qty: 1, img: p.img || '' }; });
+    _scan = null; renderScan(); scanSay('');
+    renderProducts(); refresh(true);
+    showToast('Demo order now uses ' + state.products.length + ' of the store’s products');
+  });
+  $('scanClose').addEventListener('click', () => { _scan = null; renderScan(); scanSay(''); });
+  // The merchant folder's store URL fills the field when it's empty.
+  async function scanPrefill() {
+    if (VIEW || state.storeUrl || !window.SIsb) return;
+    const a = SIsb.getActiveFolder(); if (!a) return;
+    try { const m = await SIsb.getMerchant(a.id); const d = m && (m.domain || m.website || m.url); if (d && !state.storeUrl) { state.storeUrl = String(d).replace(/^https?:\/\//, '').replace(/\/.*$/, ''); $('storeUrl').value = state.storeUrl; } } catch (e) {}
+  }
 
   // ── Branding uploads (re-encoded small so they can ride in the share link) ──
   let pickTarget = null;
@@ -750,6 +978,7 @@
   document.addEventListener('click', e => { const dd = document.querySelector('#brandFromFolder .bf-dd'); if (dd && !$('brandFromFolder').contains(e.target)) dd.remove(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const dd = document.querySelector('#brandFromFolder .bf-dd'); if (dd) dd.remove(); } });
   if (window.SIsb) { SIsb.onActiveFolder(bfSync); bfSync(); }
+  if (window.SIsb) { SIsb.onActiveFolder(scanPrefill); scanPrefill(); }
 
   // ── Merchant folder save/load (Rep Hub → Merchant Folders) ──
   if (!VIEW && window.SIFolderBar) SIFolderBar.mount({
