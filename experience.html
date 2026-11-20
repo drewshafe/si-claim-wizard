@@ -81,7 +81,7 @@
       <button class="xp-step" data-step="delivered"><i>2</i>Delivered email</button><span class="xp-arrow">→</span>
       <button class="xp-step" data-step="claim"><i>3</i>File a claim</button>
     </nav>
-    <div class="xp-dev" id="devSeg" title="Preview on desktop or a phone"><button type="button" data-dev="desktop" class="on">🖥 Desktop</button><button type="button" data-dev="mobile">📱 Mobile</button></div>
+    <div class="xp-dev" id="devSeg" title="Preview on desktop or a phone"><button type="button" data-dev="desktop">🖥 Desktop</button><button type="button" data-dev="mobile" class="on">📱 Mobile</button></div>
     <button class="xp-replay" type="button" id="replay">↺ Replay</button>
   </header>
   <main class="xp-main">
@@ -171,8 +171,8 @@
     setStep('confirm');
   });
 
-  // Desktop / Mobile. Mobile = one screen at a time inside a phone, scaled to fit; ?…#…&dev=mobile opens that way.
-  let mobile = hp('dev') === 'mobile';
+  // Desktop / Mobile. Mobile = one screen at a time inside a phone, scaled to fit. Links open on Mobile; …&dev=desktop opens on Desktop.
+  let mobile = hp('dev') !== 'desktop';
   const fit = () => {
     document.body.classList.toggle('narrow', mobile || innerWidth < 980);
     document.body.classList.toggle('mobile', mobile);
@@ -184,7 +184,7 @@
     mobile = dev === 'mobile';
     document.querySelectorAll('#devSeg button').forEach(b => b.classList.toggle('on', (b.dataset.dev === 'mobile') === mobile));
     fit(); tellDevice();
-    history.replaceState(null, '', location.pathname + location.search + (location.hash || '#').replace(/&dev=[^&]*/, '') + (mobile ? '&dev=mobile' : ''));
+    history.replaceState(null, '', location.pathname + location.search + (location.hash || '#').replace(/&dev=[^&]*/, '') + (mobile ? '' : '&dev=desktop'));
   }
   document.getElementById('devSeg').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (b) setDevice(b.dataset.dev); });
   [emailF, claimF].forEach(f => f.addEventListener('load', tellDevice));
