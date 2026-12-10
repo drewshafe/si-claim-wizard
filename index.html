@@ -1040,7 +1040,7 @@
   function kitImages(b) {
     b = b || {}; const out = [], seen = new Set();
     const add = (u, l) => { u = safeUrl(String(u || '').trim()); if (u && !seen.has(u)) { seen.add(u); out.push({ u: u, l: l }); } };
-    add(b.banner, 'Banner'); add(b.lifestyle, 'Lifestyle'); add(b.hero, 'Hero');
+    add(b.banner, 'Banner'); add(b.lifestyle, 'Lifestyle 1'); (Array.isArray(b.lifestyles) ? b.lifestyles : []).forEach((u, i) => add(u, 'Lifestyle ' + (i + 2))); add(b.hero, 'Hero');
     (Array.isArray(b.photos) ? b.photos : []).forEach((p, i) => { if (p) add(typeof p === 'string' ? p : p.u, (p.l && String(p.l)) || 'Photo ' + (i + 1)); });
     return out;
   }
