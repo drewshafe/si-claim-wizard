@@ -86,6 +86,17 @@
   .scan-use[hidden] { display:none; }
   .scan-use .btn-scan { padding:9px 14px; }
   .scan-use .btn-ghost { padding:9px 14px; font-size:0.84em; }
+  /* Brand kit (merchant folder): saved products + hero photos */
+  .kit-pick { margin-top:8px; }
+  .kit-pick[hidden] { display:none; }
+  .btn-kit { font:inherit; font-size:0.8em; font-weight:700; color:var(--accent); background:var(--field-bg); border:1.5px solid var(--accent); border-radius:10px; padding:7px 12px; cursor:pointer; white-space:nowrap; }
+  .kit-hero { margin:-6px 0 16px; }
+  .kit-hero[hidden] { display:none; }
+  .kit-hero .t { font-size:0.66em; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px; }
+  .kh-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .kh { position:relative; width:78px; height:50px; padding:0; border-radius:8px; border:1.5px solid var(--line); background:#eef0f5 center/cover no-repeat; cursor:pointer; }
+  .kh.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .kh.on::after { content:'✓'; position:absolute; top:3px; right:3px; width:16px; height:16px; border-radius:50%; background:var(--accent); color:#fff; font-size:10px; line-height:16px; text-align:center; }
   .chkrow { display:flex; align-items:center; gap:8px; font-size:0.85em; font-weight:600; margin:6px 0 4px; cursor:pointer; }
   .hint { font-size:0.72em; color:var(--muted); margin:-6px 0 12px; line-height:1.5; }
 
@@ -245,6 +256,9 @@
   body.pm .btn-scan, body.pm .sp.on i { background:linear-gradient(135deg,#b8902d,#e3c56a); color:#0a0a0a; border-color:transparent; }
   body.pm .sp.on { border-color:#d4af37; box-shadow:0 0 0 1px #d4af37; }
   body.pm .scan-msg.warn { color:#e3a35a; }
+  body.pm .btn-kit { background:#0b0b0f; border-color:#d4af37; color:#d4af37; }
+  body.pm .kh.on { border-color:#d4af37; box-shadow:0 0 0 1px #d4af37; }
+  body.pm .kh.on::after { background:#d4af37; color:#0a0a0a; }
   /* Branding from the merchant folder */
   .bf { margin:-8px 0 18px; position:relative; }
   .bf-btn { width:100%; padding:10px 14px; border-radius:30px; border:1px dashed var(--accent); background:transparent; color:var(--accent); font:inherit; font-weight:700; font-size:0.86em; cursor:pointer; text-align:center; }
@@ -295,6 +309,7 @@
         <div><div class="t">Hero Image</div><div class="h">File must be .png or jpg file - 1920px by 1080px</div><div class="checks" id="heroChecks"></div></div>
         <div class="up-btns"><button class="btn-up" type="button" data-pick="hero"><span>+</span> Upload</button><button class="btn-x" type="button" data-clear="hero" hidden>Remove</button></div>
       </div>
+      <div class="kit-hero" id="kitHero" hidden><div class="t">From Brand kit</div><div class="kh-row" id="kitHeroRow"></div></div>
       <div class="field"><select id="heroPos"><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select><label>Positioning</label></div>
       <input type="file" id="fileIn" accept="image/png,image/jpeg,image/*" hidden>
 
@@ -309,6 +324,7 @@
           <div class="field"><input type="text" id="storeUrl" placeholder=" " autocomplete="off" spellcheck="false"><label>Merchant store URL</label></div>
           <button class="btn-scan" type="button" id="scanBtn" title="Pull the store's best-selling products into the demo order">🔍 Scan best sellers</button>
         </div>
+        <div class="kit-pick" id="kitPick" hidden><button class="btn-kit" type="button" id="kitProdBtn" title="Pick from the products saved in this merchant's Brand kit"></button></div>
         <div class="scan-msg" id="scanMsg"></div>
         <div class="scan-res" id="scanRes"></div>
         <div class="scan-use" id="scanUse" hidden><button class="btn-scan" type="button" id="scanApply"></button><button class="btn-ghost" type="button" id="scanClose">Close</button></div>
@@ -398,7 +414,8 @@
     cw.style.setProperty('--r', (parseInt(state.radius, 10) >= 0 ? parseInt(state.radius, 10) : 30) + 'px');
     cw.style.setProperty('--f1', `'${state.font1}'`);
     cw.style.setProperty('--f2', `'${state.font2}'`);
-    cw.style.backgroundImage = state.hero ? `url(${state.hero})` : '';
+    cw.style.backgroundImage = state.hero ? `url("${String(state.hero).replace(/["\\\n]/g, c => encodeURIComponent(c))}")` : '';
+    document.querySelectorAll('#kitHeroRow [data-u]').forEach(b => b.classList.toggle('on', b.dataset.u === state.hero));
     cw.style.backgroundPosition = state.heroPos;
     $('cwFonts').href = 'https://fonts.googleapis.com/css2?' + [...new Set([state.font1, state.font2])].map(f => 'family=' + f.replace(/\s+/g, '+') + ':wght@400;500;600;700').join('&') + '&display=swap';
     $('cwLogo').src = state.logo || DEFAULT_LOGO;
@@ -741,16 +758,19 @@
     const res = $('scanRes'), use = $('scanUse');
     if (!_scan) { res.innerHTML = ''; use.hidden = true; return; }
     res.innerHTML = _scan.list.map((p, i) => `<button type="button" class="sp ${_scan.on.has(i) ? 'on' : ''}" data-sp="${i}" title="${esc(p.name)}">
-      <span class="im" ${p.img ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><i>✓</i><span class="rank">#${i + 1}</span>
+      <span class="im" ${p.img ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><i>✓</i>${_scan.kit ? '' : `<span class="rank">#${i + 1}</span>`}
       <b>${esc(p.name)}</b><span>$${money(p.price)}</span></button>`).join('');
     const n = _scan.on.size;
     $('scanApply').textContent = n ? 'Use ' + n + ' product' + (n > 1 ? 's' : '') + ' in the demo' : 'Pick products';
     $('scanApply').disabled = !n;
     use.hidden = false;
   }
-  async function runScan() {
+  // Returns { list, weak } when it found products (weak = newest products, no best-seller ranking), else null.
+  // { auto: true } = started by the Brand kit prefill, not a click.
+  async function runScan(opts) {
+    const auto = !!(opts && opts.auto === true);
     const origin = storeOrigin($('storeUrl').value);
-    if (!origin) { scanSay('Enter the merchant’s store URL (e.g. allbirds.com).', true); $('storeUrl').focus(); return; }
+    if (!origin) { if (auto) return null; scanSay('Enter the merchant’s store URL (e.g. allbirds.com).', true); $('storeUrl').focus(); return null; }
     state.storeUrl = $('storeUrl').value = origin.replace(/^https:\/\//, ''); saveShared();
     const btn = $('scanBtn'); btn.disabled = true; btn.textContent = 'Scanning…';
     _scan = null; renderScan();
@@ -768,13 +788,15 @@
       if (!got || !got.list.length) {
         scanSay(!shopify && !auth ? 'This doesn’t look like a Shopify store. Sign in from the folder bar so Claude can read its best sellers, or add products by hand.'
           : 'Couldn’t find products on ' + origin.replace(/^https:\/\//, '') + (why ? ' (' + why + ')' : '') + '. Add them by hand below.', true);
-        return;
+        return null;
       }
       _scan = { list: got.list, on: new Set(got.list.slice(0, SCAN_PICK).map((_, i) => i)) };
       scanSay(got.list.length + ' products. ' + got.note + ' Pick the ones to show in the claim.', !!got.weak);
       renderScan();
+      return { list: got.list, weak: !!got.weak };
     } catch (e) {
       scanSay('Couldn’t scan ' + origin.replace(/^https:\/\//, '') + ': ' + (e.message || e) + '. If the store blocks it, add products by hand below.', true);
+      return null;
     } finally { btn.disabled = false; btn.textContent = '🔍 Scan best sellers'; }
   }
   $('scanBtn').addEventListener('click', runScan);
@@ -784,20 +806,18 @@
     const b = e.target.closest('[data-sp]'); if (!b) return;
     const i = +b.dataset.sp; _scan.on.has(i) ? _scan.on.delete(i) : _scan.on.add(i); renderScan();
   });
-  $('scanApply').addEventListener('click', () => {
+  // Puts the picked scan (or Brand kit) products into the demo order.
+  function scanUse() {
     if (!_scan || !_scan.on.size) return;
+    const kit = !!_scan.kit;
     state.products = [..._scan.on].sort((a, b) => a - b).map(i => { const p = _scan.list[i]; return { name: p.name, price: p.price, qty: 1, img: p.img || '' }; });
     _scan = null; renderScan(); scanSay('');
     renderProducts(); refresh(true);
-    showToast('Demo order now uses ' + state.products.length + ' of the store’s products');
-  });
-  $('scanClose').addEventListener('click', () => { _scan = null; renderScan(); scanSay(''); });
-  // The merchant folder's store URL fills the field when it's empty.
-  async function scanPrefill() {
-    if (VIEW || state.storeUrl || !window.SIsb) return;
-    const a = SIsb.getActiveFolder(); if (!a) return;
-    try { const m = await SIsb.getMerchant(a.id); const d = m && (m.domain || m.website || m.url); if (d && !state.storeUrl) { state.storeUrl = String(d).replace(/^https?:\/\//, '').replace(/\/.*$/, ''); $('storeUrl').value = state.storeUrl; } } catch (e) {}
+    const n = state.products.length;
+    showToast('Demo order now uses ' + n + (kit ? ' Brand kit product' + (n > 1 ? 's' : '') : ' of the store’s products'));
   }
+  $('scanApply').addEventListener('click', scanUse);
+  $('scanClose').addEventListener('click', () => { _scan = null; renderScan(); scanSay(''); });
 
   // ── Branding uploads (re-encoded small so they can ride in the share link) ──
   let pickTarget = null;
@@ -858,6 +878,7 @@
     state = clone(DEFAULTS);
     ['logoChecks', 'faviconChecks', 'heroChecks'].forEach(id => $(id).innerHTML = '');
     history.replaceState(null, '', location.pathname + location.search);
+    _scan = null; renderScan(); scanSay('');
     syncInputs(); flow = newFlow(); applyTheme(); renderWizard();
   }
   function showToast(msg) { const t = $('toast'); t.textContent = msg || 'Link copied!'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
@@ -972,13 +993,143 @@
         keys.forEach(k => { state[k] = got[k]; });
         ['logoChecks', 'faviconChecks', 'heroChecks'].forEach(id => $(id).innerHTML = ''); syncInputs(); applyTheme(); renderWizard();
         showToast('Branding loaded: ' + keys.map(k => BF_NAMES[k] || k).join(', '));
+        kitPrefill({ fresh: true });
       } catch (e) { showToast('Couldn’t load: ' + (e.message || e)); }
     };
   }
   document.addEventListener('click', e => { const dd = document.querySelector('#brandFromFolder .bf-dd'); if (dd && !$('brandFromFolder').contains(e.target)) dd.remove(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const dd = document.querySelector('#brandFromFolder .bf-dd'); if (dd) dd.remove(); } });
   if (window.SIsb) { SIsb.onActiveFolder(bfSync); bfSync(); }
-  if (window.SIsb) { SIsb.onActiveFolder(scanPrefill); scanPrefill(); }
+
+  // ── Brand kit prefill (merchant folder → merchants.domain / .brand) ──
+  // When a folder is active: Sub Domain (only while it's '' or 'demo') and Merchant store URL (only
+  // while empty) come from the folder's domain; the demo order takes the Brand kit's saved products
+  // (or, with none saved, the store's best sellers) only while it still holds the default products;
+  // the Brand kit photos become one-click Hero Image choices. Nothing the rep typed is overwritten.
+  let _kit = null, _kitP = null;   // _kit = { id, domain, name, brand } for the active folder
+  function kitFetch(id, fresh) {
+    if (!fresh && _kitP && _kitP.id === id && Date.now() - _kitP.at < 60000) return _kitP.p;   // one read per folder switch
+    const p = (async () => {
+      const c = await SIsb.client();
+      const r = await c.from('merchants').select('domain, name, brand').eq('id', id).single();
+      if (r.error) throw r.error;
+      const d = r.data || {};
+      return { id: id, domain: d.domain || '', name: d.name || '', brand: d.brand && typeof d.brand === 'object' ? d.brand : {} };
+    })();
+    _kitP = { id: id, p: p, at: Date.now() };
+    p.catch(() => { if (_kitP && _kitP.p === p) _kitP = null; });
+    return p;
+  }
+  // "https://www.Allbirds.com/x" → "www.allbirds.com"
+  function domainHost(d) {
+    d = String(d || '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/^[^@/]*@/, '').replace(/[/?#].*$/, '').replace(/:\d+$/, '').replace(/^\.+|\.+$/g, '');
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) ? d : '';
+  }
+  // The registrable name: the label just before the public suffix (allbirds.com, shop.rhone.co.uk → rhone).
+  const SUFFIX2 = /^((co|com|net|org|gov|edu|ac|ltd|plc|ne|or|gen|biz|info)\.[a-z]{2}|myshopify\.com)$/;
+  function subFromDomain(d) {
+    const l = domainHost(d).split('.').filter(Boolean);
+    if (l.length < 2) return '';
+    const n = l.length > 2 && SUFFIX2.test(l.slice(-2).join('.')) ? 2 : 1;
+    return (l[l.length - n - 1] || '').replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 63);
+  }
+  function kitProducts(b) {
+    return (b && Array.isArray(b.products) ? b.products : []).filter(p => p && typeof p === 'object' && (String(p.name || '').trim() || p.img))
+      .map((p, i) => ({ name: String(p.name || '').trim() || 'Product ' + (i + 1), price: money(p.price), img: smallImg(p.img), url: String(p.url || '') }));
+  }
+  function kitImages(b) {
+    b = b || {}; const out = [], seen = new Set();
+    const add = (u, l) => { u = safeUrl(String(u || '').trim()); if (u && !seen.has(u)) { seen.add(u); out.push({ u: u, l: l }); } };
+    add(b.banner, 'Banner'); add(b.lifestyle, 'Lifestyle'); add(b.hero, 'Hero');
+    (Array.isArray(b.photos) ? b.photos : []).forEach((p, i) => { if (p) add(typeof p === 'string' ? p : p.u, (p.l && String(p.l)) || 'Photo ' + (i + 1)); });
+    return out;
+  }
+  const cssUrl = u => String(u).replace(/["'()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+  // True while the demo order still holds the page's default products.
+  const isDemoOrder = () => Array.isArray(state.products) && JSON.stringify(state.products.map(p => [p.name, money(p.price)])) === JSON.stringify(DEFAULTS.products.map(p => [p.name, p.price]));
+  function kitRender() {
+    const imgs = _kit ? kitImages(_kit.brand) : [], prods = _kit ? kitProducts(_kit.brand) : [];
+    $('kitHero').hidden = !imgs.length;
+    $('kitHeroRow').innerHTML = imgs.map(x => `<button type="button" class="kh ${state.hero === x.u ? 'on' : ''}" data-u="${esc(x.u)}" title="${esc(x.l)}" aria-label="Use the Brand kit ${esc(x.l)} as the hero image" style="background-image:url('${esc(cssUrl(x.u))}')"></button>`).join('');
+    $('kitPick').hidden = !prods.length;
+    $('kitProdBtn').textContent = '📦 From Brand kit (' + prods.length + ')';
+  }
+  $('kitHeroRow').addEventListener('click', e => {
+    const b = e.target.closest('[data-u]'); if (!b) return;
+    state.hero = b.dataset.u; $('heroChecks').innerHTML = ''; refresh();
+  });
+  // Opens the saved Brand kit products in the scanner's picker (the ones already in the order are ticked).
+  $('kitProdBtn').addEventListener('click', () => {
+    const list = _kit ? kitProducts(_kit.brand) : []; if (!list.length) return;
+    const used = new Set(state.products.map(p => String(p.name).toLowerCase()));
+    let on = list.map((p, i) => used.has(p.name.toLowerCase()) ? i : -1).filter(i => i >= 0);
+    if (!on.length) on = list.slice(0, 2).map((_, i) => i);
+    _scan = { list: list, on: new Set(on), kit: true };
+    scanSay(list.length + ' product' + (list.length > 1 ? 's' : '') + ' saved in ' + ((_kit && _kit.name) || 'this merchant') + '’s Brand kit. Pick the ones to show in the claim.');
+    renderScan();
+  });
+  function setDemoProducts(list) {
+    state.products = list.map(p => ({ name: p.name, price: p.price, qty: 1, img: p.img || '' }));
+    renderProducts(); refresh(true);
+  }
+
+  // Best sellers when the Brand kit has no products: once per folder (the result is remembered in this
+  // browser, so a reload reuses it instead of scanning again). Top 2 best sellers; top 3 when the store
+  // only gave newest / featured products.
+  const AUTO_KEY = 'si_cw_autoscan:', AUTO_OK_MS = 7 * 864e5, AUTO_FAIL_MS = 864e5;
+  let _autoBusy = false;
+  async function kitAutoScan(id) {
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(AUTO_KEY + id) || 'null'); } catch (e) {}
+    if (c && c.host === storeOrigin(state.storeUrl) && Date.now() - c.at < (c.products && c.products.length ? AUTO_OK_MS : AUTO_FAIL_MS)) {
+      if (c.products && c.products.length && isDemoOrder()) { setDemoProducts(c.products); scanSay('Demo order uses the store’s top ' + c.products.length + ' products from an earlier scan. Scan again to pick others.'); }
+      return;
+    }
+    if (_autoBusy || $('scanBtn').disabled) return;
+    _autoBusy = true;
+    try {
+      const host = storeOrigin(state.storeUrl);
+      const got = await runScan({ auto: true });
+      const picked = got && got.list.length ? got.list.slice(0, got.weak ? 3 : 2) : [];
+      try { localStorage.setItem(AUTO_KEY + id, JSON.stringify({ at: Date.now(), host: host, products: picked.map(p => ({ name: p.name, price: p.price, img: p.img || '' })) })); } catch (e) {}
+      const a = SIsb.getActiveFolder();
+      // The rep changed the order or the folder while it ran: leave the results in the picker.
+      if (!picked.length || !_scan || _scan.kit || !a || a.id !== id || !isDemoOrder()) return;
+      _scan.on = new Set(picked.map((_, i) => i));
+      scanUse();
+      scanSay('Demo order filled with the store’s top ' + picked.length + (got.weak ? ' newest products (no best-seller ranking found).' : ' best sellers.') + ' Scan again to pick others.', !!got.weak);
+    } finally { _autoBusy = false; }
+  }
+
+  // opts.fresh: re-read the folder (after "Load branding from" / Customize from Brand kit).
+  // opts.noScan: fill fields but don't start a best-seller scan.
+  async function kitPrefill(opts) {
+    opts = opts || {};
+    if (VIEW || !window.SIsb) return;
+    const a = SIsb.getActiveFolder();
+    if (!a) { _kit = null; kitRender(); return; }
+    let k;
+    try { k = await kitFetch(a.id, !!opts.fresh); } catch (e) { if (_kit && _kit.id !== a.id) { _kit = null; kitRender(); } return; }
+    const now = SIsb.getActiveFolder(); if (!now || now.id !== a.id) return;   // folder changed meanwhile
+    _kit = k;
+    const sub = subFromDomain(k.domain);
+    if (sub && /^(|demo)$/i.test(String(state.subdomain || '').trim())) { state.subdomain = sub; $('subdomain').value = sub; }
+    let urlFilled = false;
+    const host = domainHost(k.domain);
+    if (host && !String(state.storeUrl || '').trim()) { state.storeUrl = host; $('storeUrl').value = host; urlFilled = true; saveShared(); }
+    kitRender(); applyTheme();
+    const saved = kitProducts(k.brand);
+    if (saved.length && isDemoOrder()) {
+      setDemoProducts(saved.slice(0, 2));
+      scanSay('Demo order uses the first ' + Math.min(2, saved.length) + ' products saved in the Brand kit. Use “From Brand kit” to pick others.');
+    } else if (!saved.length && urlFilled && isDemoOrder() && !opts.noScan) kitAutoScan(a.id);
+  }
+  if (window.SIsb && !VIEW) {
+    SIsb.onActiveFolder(() => kitPrefill());
+    // A ?asset= save loads after start; the prefill runs again on it (folder bar applyData), so don't scan yet.
+    kitPrefill({ noScan: /[?&]asset=/.test(location.search) });
+  }
+
 
   // Merchant Folders → 🎨 Customize from Brand kit opens this tab with ?kit=1: the active merchant's name,
   // Brand kit logo and colors (and folder branding for the rest) go straight in, once.
@@ -988,7 +1139,8 @@
     try {
       const f = bfFolderBrand(await SIsb.getMerchant(a.id) || {});
       let kit = {};
-      try { const c = await SIsb.client(); const r = await c.from('merchants').select('brand').eq('id', a.id).single(); kit = (r.data && r.data.brand) || {}; } catch (e) {}
+      try { kit = (await kitFetch(a.id, true)).brand || {}; } catch (e) {}
+      kitPrefill();   // sub domain, store URL, Brand kit products / best sellers, hero choices
       const col = kit.colors || {};
       f.accent = normHex(col.primary || '') || normHex(col.accent || '') || f.accent;
       f.banner = kit.banner || kit.lifestyle || f.banner;   // the wizard's background image
@@ -1017,6 +1169,7 @@
       if (!FONTS.includes(state.font2)) state.font2 = DEFAULTS.font2;
       ['logoChecks', 'faviconChecks', 'heroChecks'].forEach(id => $(id).innerHTML = '');
       flow = newFlow(); syncInputs(); applyTheme(); renderWizard();
+      kitPrefill();
     },
     defaultTitle: () => 'Claims – ' + (state.storeName || 'Merchant')
   });
