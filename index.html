@@ -97,6 +97,14 @@
   .kh { position:relative; width:78px; height:50px; padding:0; border-radius:8px; border:1.5px solid var(--line); background:#eef0f5 center/cover no-repeat; cursor:pointer; }
   .kh.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
   .kh.on::after { content:'✓'; position:absolute; top:3px; right:3px; width:16px; height:16px; border-radius:50%; background:var(--accent); color:#fff; font-size:10px; line-height:16px; text-align:center; }
+  .iss { margin:12px 0 4px; }
+  .iss-h { font-size:0.85em; font-weight:700; margin-bottom:6px; } .iss-h small { font-weight:500; color:var(--muted, #6b7080); margin-left:4px; }
+  .iss-row { display:flex; align-items:center; gap:8px; padding:5px 8px; border:1px solid var(--line, #e3e5ee); border-radius:8px; margin-bottom:5px; font-size:0.85em; }
+  .iss-n { flex:1; min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .iss-ph { display:flex; align-items:center; gap:4px; font-size:0.9em; cursor:pointer; white-space:nowrap; }
+  .iss-x { border:0; background:none; cursor:pointer; color:var(--muted, #6b7080); font-size:0.95em; padding:2px 4px; } .iss-x:disabled { opacity:.3; cursor:default; }
+  .iss-add { display:flex; gap:6px; margin-top:4px; } .iss-add input { flex:1; min-width:0; font:inherit; font-size:0.85em; padding:7px 9px; border:1px solid var(--line, #d6d9e4); border-radius:8px; background:transparent; color:inherit; }
+  .iss-ideas { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; } .iss-ideas button { font:inherit; font-size:0.75em; font-weight:600; border:1px dashed var(--line, #c9ccd9); background:none; color:inherit; border-radius:999px; padding:3px 9px; cursor:pointer; }
   .chkrow { display:flex; align-items:center; gap:8px; font-size:0.85em; font-weight:600; margin:6px 0 4px; cursor:pointer; }
   .hint { font-size:0.72em; color:var(--muted); margin:-6px 0 12px; line-height:1.5; }
 
@@ -168,6 +176,11 @@
   .cw-sel select { cursor:pointer; background-image:linear-gradient(45deg,transparent 50%,#666 50%),linear-gradient(135deg,#666 50%,transparent 50%); background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%; background-size:5px 5px; background-repeat:no-repeat; }
   .cw-sel select:focus, .cw-sel textarea:focus { outline:none; border-color:var(--p); box-shadow:0 0 0 1px var(--p); }
   .cw-sel textarea { min-height:96px; resize:vertical; }
+  .cw-menu { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; background:#fff; border:1px solid #c9cad2; border-radius:6px; box-shadow:0 8px 24px rgba(20,22,40,.16); padding:4px 0; max-height:240px; overflow:auto; }
+  .cw-menu.up { top:auto; bottom:calc(100% + 4px); }
+  .cw-menu button { display:block; width:100%; text-align:left; font:inherit; font-size:0.95em; color:var(--text); background:none; border:0; padding:10px 12px; cursor:pointer; }
+  .cw-menu button:hover, .cw-menu button:focus { background:rgba(0,0,0,.05); outline:none; }
+  .cw-menu button.on { color:var(--p); font-weight:600; }
   .cw-sel label { position:absolute; left:9px; top:-7px; padding:0 4px; background:var(--soft); font-size:0.7em; color:var(--text); }
   .cw-sel.filled label { color:var(--p); }
   .cw-drop { margin-top:14px; border:1px dashed #c9cad2; border-radius:8px; padding:24px 12px; text-align:center; font-size:0.9em; cursor:pointer; background:rgba(255,255,255,0.35); }
@@ -334,6 +347,12 @@
       <button class="btn-add" type="button" id="addProd">+ Add product</button>
       <label class="chkrow"><input type="checkbox" id="storeCredit"> Offer Store Credit as a resolution</label>
       <div class="field" id="f-bonus"><input type="text" id="creditBonus" placeholder=" " autocomplete="off" inputmode="decimal"><label>Store Credit Bonus ($ extra off next order)</label></div>
+      <div class="iss">
+        <div class="iss-h">Issue choices <small>“What is the issue?”</small></div>
+        <div id="issues"></div>
+        <div class="iss-add"><input type="text" id="issNew" placeholder="Add an issue, e.g. Not satisfied" maxlength="40" autocomplete="off"><button class="btn-add" type="button" id="issAdd">+ Add</button></div>
+        <div class="iss-ideas" id="issIdeas"></div>
+      </div>
 
       <div class="actions">
         <button class="btn-main" type="button" onclick="copyLink()">🔗 Copy Preview Link</button>
@@ -375,11 +394,14 @@
     subdomain: 'demo', storeName: 'Demo Store', contact: 'care@shipinsure.io', primary: '#6675FF',
     font1: 'Montserrat', font2: 'Open Sans', radius: '30', heroPos: 'center', logo: null, favicon: null, hero: null,
     orderNum: '987654', email: 'customer@example.com', storeCredit: true, creditBonus: '10', storeUrl: '',
-    products: [{ name: 'Classic Leather Wallet', price: '49.00', qty: 1 }, { name: 'Canvas Weekender Bag', price: '128.00', qty: 1 }]
+    products: [{ name: 'Classic Leather Wallet', price: '49.00', qty: 1 }, { name: 'Canvas Weekender Bag', price: '128.00', qty: 1 }],
+    // "What is the issue?" choices. Mirrors the live merchant issue config by default (Damaged requires a photo);
+    // reps can add their own (e.g. "Not satisfied" for an after-delivery guarantee) or remove any.
+    issues: [{ name: 'Lost', photo: false }, { name: 'Stolen', photo: false }, { name: 'Damaged', photo: true }]
   };
   const DEFAULT_LOGO = 'shipinsure-logo-color.png', DEFAULT_FAV = 'si-favicon.png';
-  // Mirrors the live merchant issue config: Damaged requires a photo.
-  const ISSUES = [{ name: 'Lost', photo: false }, { name: 'Stolen', photo: false }, { name: 'Damaged', photo: true }];
+  const ISSUE_IDEAS = ['Not satisfied', 'Wrong item', 'Missing item', 'Arrived late', 'Defective'];
+  const issueList = () => (Array.isArray(state.issues) ? state.issues : []).filter(i => i && String(i.name || '').trim()).length ? state.issues.filter(i => i && String(i.name || '').trim()) : DEFAULTS.issues;
   const STEPS = ['Landing', 'Lookup', 'Resolution Center', 'Review', 'Thank You'];
   const TEXT_IDS = ['subdomain', 'storeName', 'contact', 'primary', 'radius', 'orderNum', 'email', 'creditBonus'];
 
@@ -430,7 +452,7 @@
   }
 
   // ── Wizard screens (copy mirrors the live multi-tenant claims app) ──
-  const issueOpts = (sel) => `<option value="" disabled ${sel ? '' : 'selected'} hidden></option>` + ISSUES.map(i => `<option ${i.name === sel ? 'selected' : ''}>${i.name}</option>`).join('');
+  const issueOpts = (sel) => `<option value="" disabled ${sel ? '' : 'selected'} hidden></option>` + issueList().map(i => `<option value="${esc(i.name)}" ${i.name === sel ? 'selected' : ''}>${esc(i.name)}</option>`).join('');
   function resCards(sel, key) {
     const bonus = parseFloat(String(state.creditBonus).replace(/[^0-9.]/g, '')) || 0;
     const opts = [['Reship', 'Replacement Item Shipped to You', ''], ['Refund', 'To Your Original Form of Payment', '']];
@@ -438,7 +460,7 @@
     return `<div class="cw-res-h">Resolution Type</div><div class="cw-res" role="radiogroup">` + opts.map(([n, d, c]) =>
       `<button type="button" role="radio" aria-checked="${n === sel}" class="${n === sel ? 'on' : ''}" data-res="${n}" data-key="${key}"><span class="cw-radio"></span><b>${n}</b><span class="cw-chip ${c}">${d}</span></button>`).join('') + `</div>`;
   }
-  const needsPhoto = issue => !!(ISSUES.find(i => i.name === issue) || {}).photo;
+  const needsPhoto = issue => !!(issueList().find(i => i.name === issue) || {}).photo;
   const UPLOAD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>';
 
   function issueBlock(t, key) {
@@ -528,7 +550,7 @@
   function ensureSample() {
     if (claimLines().length && canSubmit()) return;
     flow.mode = 'specific';
-    flow.items.forEach((t, i) => Object.assign(t, i === 0 ? { on: true, issue: 'Lost', resolution: 'Reship', photos: [] } : { on: false }));
+    flow.items.forEach((t, i) => Object.assign(t, i === 0 ? { on: true, issue: (issueList().find(i => !i.photo) || issueList()[0]).name, resolution: 'Reship', photos: [] } : { on: false }));
     if (!flow.details.trim()) flow.details = 'Tracking shows delivered but the package never arrived at my door.';
   }
 
@@ -548,6 +570,39 @@
     if (b.dataset.toggle !== undefined) { const t = flow.items[+b.dataset.toggle]; t.on = !t.on; if (!t.on) Object.assign(t, { issue: '', resolution: '', photos: [], qty: 1 }); return renderWizard(); }
     if (b.dataset.photo !== undefined) { photoTarget = b.dataset.photo; $('photoIn').click(); }
   });
+  // The wizard's dropdowns open an on-page list instead of the browser's own pop-up (which is drawn outside
+  // the page, so a screenshare of the tab or window never shows it). The <select> stays the value + change source.
+  const cwMenu = () => document.querySelector('.cw-menu');
+  function cwMenuClose(focusSel) { const m = cwMenu(); if (!m) return; const sel = m._sel; m.remove(); if (focusSel && sel && sel.isConnected) sel.focus({ preventScroll: true }); }
+  function cwMenuOpen(sel) {
+    const was = cwMenu(); if (was && was._sel === sel) return cwMenuClose(true); cwMenuClose();
+    const opts = [...sel.options].filter(o => !o.hidden && !o.disabled); if (!opts.length) return;
+    const m = document.createElement('div'); m.className = 'cw-menu'; m.setAttribute('role', 'listbox'); m._sel = sel;
+    m.innerHTML = opts.map(o => `<button type="button" role="option" data-v="${esc(o.value)}" aria-selected="${o.selected && !!o.value}" class="${o.selected && o.value ? 'on' : ''}">${esc(o.textContent)}</button>`).join('');
+    sel.closest('.cw-sel').appendChild(m);
+    (m.querySelector('.on') || m.querySelector('button')).focus({ preventScroll: true });
+    const r = m.getBoundingClientRect(), box = $('cwCard').getBoundingClientRect(); if (r.bottom > box.bottom && r.top - box.top > r.height + 60) m.classList.add('up');
+  }
+  $('cwCard').addEventListener('mousedown', e => {
+    const sel = e.target.closest('.cw-sel select'); if (!sel || e.button !== 0) return;
+    e.preventDefault(); sel.focus({ preventScroll: true }); cwMenuOpen(sel);
+  });
+  $('cwCard').addEventListener('keydown', e => {
+    const sel = e.target.closest('.cw-sel select');
+    if (sel && (e.key === ' ' || e.key === 'Enter' || (e.altKey && e.key === 'ArrowDown'))) { e.preventDefault(); return cwMenuOpen(sel); }
+    const m = cwMenu(), b = e.target.closest('.cw-menu button'); if (!m || !b) return;
+    const bs = [...m.querySelectorAll('button')], i = bs.indexOf(b);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); cwMenuClose(true); }
+    else if (e.key === 'Tab') cwMenuClose();
+  });
+  $('cwCard').addEventListener('click', e => {
+    const b = e.target.closest('.cw-menu button'); if (!b) return;
+    e.stopPropagation();
+    const sel = cwMenu()._sel; cwMenuClose();
+    if (sel.value !== b.dataset.v) { sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); } else sel.focus({ preventScroll: true });
+  }, true);
+  document.addEventListener('mousedown', e => { const m = cwMenu(); if (m && !m.contains(e.target) && e.target !== m._sel) cwMenuClose(); });
   $('cwCard').addEventListener('change', e => {
     const el = e.target, k = el.dataset.k;
     if (!k) return;
@@ -600,7 +655,28 @@
     $('storeCredit').checked = !!state.storeCredit;
     $('storeUrl').value = state.storeUrl || '';
     $('f-bonus').hidden = !state.storeCredit;
-    renderProducts();
+    renderProducts(); renderIssues();
+  }
+  function renderIssues() {
+    const L = issueList();
+    $('issues').innerHTML = L.map((x, i) => `<div class="iss-row"><span class="iss-n">${esc(x.name)}</span>` +
+      `<label class="iss-ph" title="The shopper must add a photo for this issue"><input type="checkbox" data-iph="${i}" ${x.photo ? 'checked' : ''}> 📷 Photo</label>` +
+      `<button type="button" class="iss-x" data-idel="${i}" title="Remove this choice" ${L.length < 2 ? 'disabled' : ''}>✕</button></div>`).join('');
+    const have = new Set(L.map(x => x.name.toLowerCase()));
+    $('issIdeas').innerHTML = ISSUE_IDEAS.filter(n => !have.has(n.toLowerCase())).map(n => `<button type="button" data-idea="${esc(n)}">+ ${esc(n)}</button>`).join('');
+  }
+  function setIssues(L) {
+    state.issues = L;
+    const names = new Set(L.map(x => x.name));
+    [flow.entire, ...flow.items].forEach(t => { if (t.issue && !names.has(t.issue)) Object.assign(t, { issue: '', resolution: '', photos: [] }); });
+    renderIssues(); refresh();
+  }
+  function addIssue(name) {
+    name = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!name) return;
+    const L = issueList().slice();
+    if (L.some(x => x.name.toLowerCase() === name.toLowerCase())) return showToast('“' + name + '” is already a choice');
+    L.push({ name, photo: false }); $('issNew').value = ''; setIssues(L);
   }
   function refresh(resetFlow) { if (resetFlow) { const st = flow.step; flow = newFlow(); flow.step = st; } applyTheme(); renderWizard(); }
 
@@ -616,6 +692,11 @@
   $('primary').addEventListener('blur', () => { $('primary').value = state.primary; $('f-primary').classList.remove('bad'); });
   document.querySelector('input[type=color][data-for=primary]').addEventListener('input', e => { state.primary = e.target.value.toUpperCase(); $('primary').value = state.primary; refresh(); });
   ['font1', 'font2', 'heroPos'].forEach(id => $(id).addEventListener('change', e => { state[id] = e.target.value; refresh(); }));
+  $('issAdd').addEventListener('click', () => addIssue($('issNew').value));
+  $('issNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addIssue($('issNew').value); } });
+  $('issIdeas').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (b) addIssue(b.dataset.idea); });
+  $('issues').addEventListener('click', e => { const b = e.target.closest('[data-idel]'); if (!b) return; const L = issueList().slice(); if (L.length < 2) return; L.splice(+b.dataset.idel, 1); setIssues(L); });
+  $('issues').addEventListener('change', e => { const c = e.target.closest('[data-iph]'); if (!c) return; const L = issueList().map(x => Object.assign({}, x)); L[+c.dataset.iph].photo = c.checked; setIssues(L); });
   $('storeCredit').addEventListener('change', e => {
     state.storeCredit = e.target.checked; $('f-bonus').hidden = !state.storeCredit;
     if (!state.storeCredit) [flow.entire, ...flow.items].forEach(t => { if (t.resolution === 'Store Credit') t.resolution = 'Reship'; });
