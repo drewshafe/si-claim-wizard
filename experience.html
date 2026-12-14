@@ -62,8 +62,9 @@
   body.mobile .mail-subj { font-size:17px; }
   body.mobile.show-claim .xp-status { background:#f6f6f8; }
 
-  /* ── Desktop layout options (Desktop and Desktop 2; Mobile is unchanged). Saved in the link:
-     Desktop &ez= &hdr= &nudge=, Desktop 2 &ez2= &hdr2= &nudge2=. With none of them, Desktop looks as it always has. ── */
+  /* ── Layout options, set by the rep in the Email Automation / Claim Wizard editors and saved in the link:
+     Desktop &ez= &hdr= &nudge=, Desktop 2 &ez2= &hdr2= &nudge2=, Mobile &hdrm= &nudgem=.
+     With none of them, each view looks as it always has. ── */
   body:not(.mobile) .xp-main { flex-direction:column; }
   body:not(.mobile) .xp-phone { display:flex; flex:1; min-height:0; gap:14px; width:100%; }
   .xp-sside, .xp-nav, .xp-navsp, .web-chrome, .xp-show { display:none; }
@@ -74,9 +75,14 @@
   /* Steps stacked left of the view */
   .xp-sside { flex-direction:column; gap:6px; width:210px; flex:0 0 auto; max-height:100%; overflow:auto; order:-2; align-self:center; scrollbar-width:none; }
   .xp-sside .xp-step { white-space:normal; text-align:left; line-height:1.25; padding:7px 12px 7px 7px; }
-  body:not(.mobile):not(.tight).steps-side .xp-sside { display:flex; }
-  body:not(.mobile):not(.tight).steps-side .xp-top .xp-steps { visibility:hidden; }
-  body:not(.mobile):not(.tight).steps-side .xp-main, body:not(.mobile):not(.tight).nav-side .xp-main { flex-direction:row; justify-content:center; gap:24px; }
+  body:not(.tight).steps-side .xp-sside { display:flex; }
+  body:not(.tight).steps-side .xp-top .xp-steps { visibility:hidden; }
+  body:not(.tight).steps-side .xp-main, body:not(.tight).nav-side .xp-main { flex-direction:row; justify-content:center; gap:24px; }
+  /* Steps left with the hint below: the hint sits under the view, beside the steps */
+  body:not(.tight).steps-side.nav-below .xp-main { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; column-gap:24px; row-gap:14px; }
+  body:not(.tight).steps-side.nav-below .xp-sside { grid-row:1 / span 2; }
+  body:not(.tight).steps-side.nav-below .xp-phone, body:not(.tight).steps-side.nav-below .xp-nav { grid-column:2; }
+  body.mobile:not(.tight).steps-side.nav-below .xp-main { grid-template-columns:auto auto; justify-content:center; }
   /* Hint & buttons: below the view, beside it (left / right / alternating) or just ‹ › */
   body.nav-on .xp-nav { display:flex; align-items:center; gap:10px; width:100%; flex:0 0 auto; }
   .xp-hint { flex:1; text-align:center; font-size:13px; font-weight:600; color:#141a2e; background:#fff; border:1px solid #e1e4ee; padding:9px 14px; border-radius:30px; line-height:1.35; }
@@ -98,6 +104,10 @@
   body:not(.tight).nav-alt .xp-navsp { display:block; flex:0 0 230px; }
   body:not(.tight).nav-alt.nav-left .xp-navsp { order:2; }
   body:not(.tight).nav-alt.nav-right .xp-navsp { order:-1; }
+  /* Mobile: the hint below sits under the phone, as wide as it */
+  body.mobile.nav-below .xp-main { flex-direction:column; align-items:center; justify-content:flex-start; gap:12px; }
+  body.mobile.nav-below .xp-nav { width:var(--pw,390px); max-width:100%; }
+  body.mobile.nav-below .xp-phone { flex:0 0 auto; }
   /* The original "Click File a Claim" bubble over the claim: Desktop's default; gone with any other hint choice */
   body:not(.nav-float) .xp-nudge { display:none; }
 
@@ -116,23 +126,6 @@
   .wc-url { background:#fff; border-bottom:1px solid #e6e8ee; padding:8px 14px; }
   .wc-url div { background:#f1f3f6; border-radius:20px; padding:6px 14px; font-size:12.5px; color:#444; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:-apple-system,BlinkMacSystemFont,sans-serif; }
   .wc-url b { color:#111; font-weight:500; }
-
-  /* ⚙ Layout: for the rep (shown in a browser that has used the Email Automation or Claim Wizard tools, or with ?edit=1) */
-  .xp-lay { flex:0 0 auto; font:inherit; font-size:12px; font-weight:600; color:#5b6380; background:none; border:1px solid #e1e4ee; border-radius:30px; padding:5px 11px; cursor:pointer; white-space:nowrap; }
-  .xp-lay:hover, .xp-lay.on { color:#141a2e; background:#f3f4f9; }
-  body.mobile .xp-lay { display:none; }
-  .xp-pop { position:fixed; top:52px; right:14px; z-index:20; width:340px; background:#fff; border:1px solid #e1e4ee; border-radius:14px; box-shadow:0 14px 40px rgba(20,24,60,.18); padding:14px; display:flex; flex-direction:column; gap:12px; font-size:13px; }
-  .xp-pop h3 { font-size:14px; font-weight:700; }
-  .xp-pop .lbl { font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#5b6380; margin-bottom:5px; }
-  .xp-pop .seg { display:flex; background:#f6f7fb; border:1px solid #e1e4ee; border-radius:9px; padding:2px; gap:2px; }
-  .xp-pop .seg button { flex:1; font:inherit; font-size:11.5px; font-weight:700; color:#5b6380; background:none; border:0; border-radius:7px; padding:6px 3px; cursor:pointer; white-space:nowrap; }
-  .xp-pop .seg button.on { background:#fff; color:#141a2e; box-shadow:0 1px 4px rgba(20,26,60,.12); }
-  .xp-pop .note { font-size:11.5px; line-height:1.45; color:#5b6380; }
-  .xp-pop .row { display:flex; gap:8px; }
-  .xp-pop .btn { flex:1; font:inherit; font-size:12.5px; font-weight:700; border:1px solid #e1e4ee; background:#fff; border-radius:9px; padding:8px 10px; cursor:pointer; color:#141a2e; }
-  .xp-pop .btn.p { background:var(--p,#6675FF); border-color:var(--p,#6675FF); color:#fff; }
-  .xp-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(30px); opacity:0; background:#1d2240; color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:600; transition:.25s; pointer-events:none; z-index:30; }
-  .xp-toast.show { opacity:1; transform:translateX(-50%); }
 
   /* Narrow (e.g. inside a Vault frame): one pane at a time */
   body.narrow .xp-top { padding-right:76px; }   /* room for the Vault frame's "Open ↗" button */
@@ -154,18 +147,9 @@
       <button class="xp-step" data-step="claim"><i>3</i>File a claim</button>
     </nav>
     <div class="xp-dev" id="devSeg" title="Preview on desktop or a phone"><button type="button" data-dev="desktop" title="The email and the claim side by side">🖥 Desktop</button><button type="button" data-dev="desktop2" title="One browser window: the emails flow into the claim">🖥 Desktop 2</button><button type="button" data-dev="mobile" class="on">📱 Mobile</button></div>
-    <button class="xp-lay" type="button" id="layBtn" hidden aria-haspopup="true" title="Email zoom, steps and hint for this desktop view (saved in the link)">⚙ Layout</button>
     <button class="xp-replay" type="button" id="replay">↺ Replay</button>
   </header>
   <button class="xp-show" type="button" id="showHdr" title="Show the steps bar">⌄ Steps</button>
-  <div class="xp-pop" id="layPop" hidden role="dialog" aria-label="Desktop layout">
-    <h3 id="layTitle">Desktop layout</h3>
-    <div><div class="lbl">Email zoom</div><div class="seg" id="ezSeg"><button type="button" data-v="100">100%</button><button type="button" data-v="90">90%</button><button type="button" data-v="80">80%</button><button type="button" data-v="70">70%</button><button type="button" data-v="60">60%</button><button type="button" data-v="50">50%</button></div></div>
-    <div><div class="lbl">Steps bar</div><div class="seg" id="hdrSeg"><button type="button" data-v="top">Top</button><button type="button" data-v="side">Left</button><button type="button" data-v="hide">Hidden</button></div></div>
-    <div><div class="lbl">Hint &amp; buttons</div><div class="seg" id="navSeg"><button type="button" data-v="float" title="The “Click File a Claim” bubble over the claim">On claim</button><button type="button" data-v="below">Below</button><button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button><button type="button" data-v="alt">Alternate</button><button type="button" data-v="hide">Hidden</button></div></div>
-    <div class="note" id="layNote"></div>
-    <div class="row"><button class="btn p" type="button" id="layCopy">🔗 Copy link</button><button class="btn" type="button" id="layReset">Defaults</button></div>
-  </div>
   <main class="xp-main" id="stage">
    <nav class="xp-sside" id="stepsSide" aria-label="Steps">
       <button class="xp-step on" data-step="confirm"><i>1</i>Order protected email</button>
@@ -191,7 +175,6 @@
    <div class="xp-navsp" aria-hidden="true"></div>
    <div class="xp-nav" id="nav"><button class="xp-go" type="button" id="back" aria-label="Back">‹</button><div class="xp-hint" id="hint"></div><button class="xp-go p" type="button" id="next" aria-label="Next">›</button></div>
   </main>
-  <div class="xp-toast" id="toast"></div>
 
 <script>
   // One link carries both designs: #e=<Email Automation state>&c=<Claim Wizard state> (each base64 JSON of
@@ -281,19 +264,20 @@
 
   // ── Views: Mobile (default) = one screen at a time inside a phone; Desktop (&dev=desktop) = the email and the
   //    claim side by side; Desktop 2 (&dev=desktop2) = one browser window the emails flow into the claim in. ──
-  // Each desktop view has its own email zoom, steps bar and hint & buttons, saved in the link when picked
-  // (Desktop: &ez= &hdr= &nudge=; Desktop 2: &ez2= &hdr2= &nudge2=). Not picked: the view's default, and
-  // Desktop's defaults are exactly how it has always looked (links made before these options are unchanged).
+  // Each view has its own steps bar and hint & buttons (and, on desktop, email zoom), picked by the rep in the
+  // Email Automation / Claim Wizard editors and saved in the link (Desktop: &ez= &hdr= &nudge=; Desktop 2:
+  // &ez2= &hdr2= &nudge2=; Mobile: &hdrm= &nudgem=). Not picked: the view's default. Desktop's and Mobile's
+  // defaults are exactly how they have always looked, so links made before these options are unchanged.
   const VIEWS = ['desktop', 'desktop2', 'mobile'];
-  const DEF = { desktop: { ez: 100, hdr: 'top', nudge: 'float' }, desktop2: { ez: 70, hdr: 'side', nudge: 'right' } };
-  const SFX = { desktop: '', desktop2: '2' };
+  const DEF = { desktop: { ez: 100, hdr: 'top', nudge: 'float' }, desktop2: { ez: 70, hdr: 'side', nudge: 'right' }, mobile: { ez: 100, hdr: 'top', nudge: 'off' } };
+  const SFX = { desktop: '', desktop2: '2', mobile: 'm' };
   const HDR = ['top', 'side', 'hide'];
-  const NAVS = { desktop: ['float', 'below', 'left', 'right', 'alt', 'hide'], desktop2: ['below', 'left', 'right', 'alt', 'hide'] };
+  const NAVS = { desktop: ['float', 'below', 'left', 'right', 'alt', 'hide'], desktop2: ['below', 'left', 'right', 'alt', 'hide'], mobile: ['off', 'below', 'left', 'right', 'alt', 'hide'] };
   const okZoom = v => { v = Math.round(+v); return v >= 30 && v <= 100 ? v : null; };
   const PICK = {};   // what the link says (null = not picked)
-  ['desktop', 'desktop2'].forEach(v => {
+  VIEWS.forEach(v => {
     const s = SFX[v], h = hp('hdr' + s), n = hp('nudge' + s);
-    PICK[v] = { ez: hp('ez' + s) ? okZoom(hp('ez' + s)) : null, hdr: HDR.includes(h) ? h : null, nudge: NAVS[v].includes(n) ? n : null };
+    PICK[v] = { ez: v !== 'mobile' && hp('ez' + s) ? okZoom(hp('ez' + s)) : null, hdr: HDR.includes(h) ? h : null, nudge: NAVS[v].includes(n) ? n : null };
   });
   const lay = (v, k) => (PICK[v] && PICK[v][k] != null ? PICK[v][k] : DEF[v][k]);
   let view = VIEWS.includes(hp('dev')) ? hp('dev') : 'mobile';
@@ -301,14 +285,14 @@
   let _hdrShown = 'top';
 
   function writeHash() {
-    let h = (location.hash || '#').replace(/&(dev|ez2?|hdr2?|nudge2?)=[^&]*/g, '');
+    let h = (location.hash || '#').replace(/&(dev|ez2?|hdr[2m]?|nudge[2m]?)=[^&]*/g, '');
     if (view !== 'mobile') h += '&dev=' + view;
-    ['desktop', 'desktop2'].forEach(v => ['ez', 'hdr', 'nudge'].forEach(k => { if (PICK[v][k] != null) h += '&' + k + SFX[v] + '=' + PICK[v][k]; }));
+    VIEWS.forEach(v => ['ez', 'hdr', 'nudge'].forEach(k => { if (PICK[v][k] != null) h += '&' + k + SFX[v] + '=' + PICK[v][k]; }));
     history.replaceState(null, '', location.pathname + location.search + h);
   }
   // Hint & buttons placement for this step (Alternate switches side each step).
   function placeNav() {
-    const b = document.body, nav = mobile ? null : lay(view, 'nudge');
+    const b = document.body, nav0 = lay(view, 'nudge'), nav = nav0 === 'off' ? null : nav0;
     const side = nav === 'alt' ? (ORDER.indexOf(step) % 2 ? 'right' : 'left') : nav === 'left' || nav === 'right' ? nav : 'below';
     const was = b.classList.contains('nav-left') ? 'left' : b.classList.contains('nav-right') ? 'right' : 'below';
     b.classList.toggle('nav-float', nav === 'float');
@@ -319,18 +303,28 @@
     b.classList.toggle('nav-left', !!nav && side === 'left');
     b.classList.toggle('nav-right', !!nav && side === 'right');
     if (nav === 'alt' && was !== side && was !== 'below') { const n = document.getElementById('nav'); n.classList.add('swap'); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('swap'))); }
+    fit();
   }
   const fit = () => {
-    const b = document.body;
+    const b = document.body, has = c => b.classList.contains(c);
     b.classList.toggle('narrow', mobile || innerWidth < 980);
     b.classList.toggle('mobile', mobile);
     const ph = document.getElementById('phone'), main = document.querySelector('.xp-main');
-    ph.style.zoom = mobile ? Math.min(1, (main.clientHeight - 24) / 868, (main.clientWidth - 24) / 414) : '';
     // Columns beside the view only while it keeps enough room (Desktop 2: wide enough for the email's desktop
-    // layout); otherwise the steps go back on top and the hint below.
-    let want = 0;
-    if (!mobile) want = (b.classList.contains('steps-side') ? 234 : 0) + (b.classList.contains('nav-side') || b.classList.contains('nav-alt') ? 254 * (b.classList.contains('nav-alt') ? 2 : 1) : 0);
-    b.classList.toggle('tight', !mobile && (b.classList.contains('narrow') || (!!want && main.clientWidth - 28 - want < (view === 'desktop2' ? 680 : 760))));
+    // layout; Mobile: a readable phone); otherwise the steps go back on top and the hint below.
+    const want = (has('steps-side') ? 234 : 0) + (has('nav-side') || has('nav-alt') ? 254 * (has('nav-alt') ? 2 : 1) : 0);
+    b.classList.remove('tight');
+    const room = main.clientWidth - 28 - want;
+    b.classList.toggle('tight', mobile ? (!!want && room < 320) : (has('narrow') || (!!want && room < (view === 'desktop2' ? 680 : 760))));
+    // Hint below the phone: it goes under the steps-left column only while not tight.
+    const below = has('nav-on') && (has('tight') || !has('nav-side'));
+    b.classList.toggle('nav-below', below && !has('nav-float'));
+    if (mobile) {
+      const w = main.clientWidth - 24 - (has('tight') ? 0 : want), hgt = main.clientHeight - 24 - (below ? 62 : 0);
+      const z = Math.min(1, hgt / 868, w / 414);
+      ph.style.zoom = z;
+      b.style.setProperty('--pw', Math.round(390 * z) + 'px');   // the phone's on-screen width (390px box, border inside)
+    } else { ph.style.zoom = ''; b.style.removeProperty('--pw'); }
   };
   const tellDevice = () => [emailF, claimF].forEach(f => { try { f.contentWindow.postMessage({ siExp: 'device', mobile: mobile }, '*'); } catch (e) {} });
   // Email zoom: the email page scales the email itself (its layout stays the one its pane gives it).
@@ -338,11 +332,11 @@
   function applyLayout() {
     const b = document.body;
     b.classList.toggle('d2', view === 'desktop2');
-    const hdr = mobile ? 'top' : lay(view, 'hdr');
+    const hdr = lay(view, 'hdr');
     if (hdr !== 'hide') _hdrShown = hdr;
     b.classList.toggle('no-hdr', hdr === 'hide');
     b.classList.toggle('steps-side', hdr === 'side');
-    placeNav(); fit(); tellZoom(); syncPop();
+    placeNav(); fit(); tellZoom();
   }
   function setDevice(dev) {
     view = VIEWS.includes(dev) ? dev : 'mobile';
@@ -356,33 +350,8 @@
   claimF.addEventListener('load', tellDevice);
   addEventListener('resize', fit);
 
-  // ── ⚙ Layout (the rep's controls): picks go in the link right away; 🔗 Copy link copies it. ──
-  function pick(k, v) { if (mobile) return; PICK[view][k] = v; applyLayout(); writeHash(); }
-  function syncPop() {
-    if (mobile) { document.getElementById('layPop').hidden = true; document.getElementById('layBtn').classList.remove('on'); return; }
-    document.getElementById('layTitle').textContent = (view === 'desktop2' ? 'Desktop 2' : 'Desktop') + ' layout';
-    const cur = { ez: String(lay(view, 'ez')), hdr: lay(view, 'hdr'), nudge: lay(view, 'nudge') };
-    [['ezSeg', 'ez'], ['hdrSeg', 'hdr'], ['navSeg', 'nudge']].forEach(([id, k]) => document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === cur[k])));
-    document.querySelector('#navSeg [data-v="float"]').hidden = view !== 'desktop';
-    document.getElementById('layNote').textContent = (view === 'desktop2' ? 'Desktop 2 opens with the email at 70%, the steps left and the hint right.' : 'Desktop opens as it always has: email at 100%, steps on top, the hint on the claim.') +
-      ' Picks are saved in this link (Desktop and Desktop 2 each keep their own); Mobile is unchanged.';
-  }
-  [['ezSeg', 'ez'], ['hdrSeg', 'hdr'], ['navSeg', 'nudge']].forEach(([id, k]) => document.getElementById(id).addEventListener('click', e => {
-    const b = e.target.closest('[data-v]'); if (b) pick(k, k === 'ez' ? +b.dataset.v : b.dataset.v);
-  }));
-  document.getElementById('layReset').addEventListener('click', () => { if (mobile) return; PICK[view] = { ez: null, hdr: null, nudge: null }; applyLayout(); writeHash(); toast('Back to the ' + (view === 'desktop2' ? 'Desktop 2' : 'Desktop') + ' defaults'); });
-  document.getElementById('layCopy').addEventListener('click', () => { navigator.clipboard.writeText(location.href).then(() => toast('Link copied with this layout'), () => prompt('Copy this link:', location.href)); });
-  document.getElementById('layBtn').addEventListener('click', e => {
-    e.stopPropagation();
-    const p = document.getElementById('layPop'); p.hidden = !p.hidden; e.currentTarget.classList.toggle('on', !p.hidden); syncPop();
-  });
-  document.addEventListener('click', e => { const p = document.getElementById('layPop'); if (!p.hidden && !p.contains(e.target)) { p.hidden = true; document.getElementById('layBtn').classList.remove('on'); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('layPop').hidden = true; document.getElementById('layBtn').classList.remove('on'); } });
-  document.getElementById('showHdr').addEventListener('click', () => pick('hdr', _hdrShown));
-  function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
-  // Merchants never see ⚙ Layout: it shows in a browser that has used the rep tools (same site), or with ?edit=1.
-  const isRep = (() => { if (/[?&]edit=1(&|$)/.test(location.search)) return true; try { return ['si_exp_email', 'si_exp_claim', 'si_email_device', 'si_preview_device'].some(k => localStorage.getItem(k) != null); } catch (e) { return false; } })();
-  document.getElementById('layBtn').hidden = !isRep;
+  // "⌄ Steps" (steps bar hidden): brings the steps back for this viewer.
+  document.getElementById('showHdr').addEventListener('click', () => { PICK[view].hdr = _hdrShown; applyLayout(); writeHash(); });
 
   setDevice(view);
   setStep('confirm');
